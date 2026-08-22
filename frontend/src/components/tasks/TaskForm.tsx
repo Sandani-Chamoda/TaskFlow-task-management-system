@@ -1,6 +1,11 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import {
+  FormEvent,
+  useEffect,
+  useState,
+} from "react";
+
 import type {
   CreateTaskData,
   Task,
@@ -78,20 +83,42 @@ export default function TaskForm({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="task-form-title"
+    >
+      <div className="my-4 w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
         <div className="mb-6">
-          <h2 className="text-xl font-bold text-slate-900">
-            {isEditing
-              ? "Edit Task"
-              : "Create New Task"}
-          </h2>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2
+                id="task-form-title"
+                className="text-xl font-bold text-slate-900"
+              >
+                {isEditing
+                  ? "Edit Task"
+                  : "Create New Task"}
+              </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
-            {isEditing
-              ? "Update the task details."
-              : "Add a task to your task list."}
-          </p>
+              <p className="mt-1 text-sm leading-5 text-slate-500">
+                {isEditing
+                  ? "Update the task details below."
+                  : "Add a new task to your task list."}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={submitting}
+              aria-label="Close form"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              ×
+            </button>
+          </div>
         </div>
 
         <form
@@ -101,9 +128,12 @@ export default function TaskForm({
           <div>
             <label
               htmlFor="title"
-              className="mb-2 block text-sm font-medium text-slate-700"
+              className="mb-2 block text-sm font-semibold text-slate-700"
             >
               Title
+              <span className="ml-1 text-red-500">
+                *
+              </span>
             </label>
 
             <input
@@ -113,17 +143,22 @@ export default function TaskForm({
               onChange={(event) =>
                 setTitle(event.target.value)
               }
-              placeholder="Enter task title"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+              placeholder="e.g. Complete project report"
+              autoComplete="off"
+              aria-required="true"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
             />
           </div>
 
           <div>
             <label
               htmlFor="description"
-              className="mb-2 block text-sm font-medium text-slate-700"
+              className="mb-2 block text-sm font-semibold text-slate-700"
             >
               Description
+              <span className="ml-2 text-xs font-normal text-slate-400">
+                Optional
+              </span>
             </label>
 
             <textarea
@@ -132,17 +167,17 @@ export default function TaskForm({
               onChange={(event) =>
                 setDescription(event.target.value)
               }
-              placeholder="Describe the task"
+              placeholder="Add some details about this task..."
               rows={4}
-              className="w-full resize-none rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+              className="w-full resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="status"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className="mb-2 block text-sm font-semibold text-slate-700"
               >
                 Status
               </label>
@@ -155,7 +190,7 @@ export default function TaskForm({
                     event.target.value as TaskStatus
                   )
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
               >
                 <option value="Pending">
                   Pending
@@ -174,9 +209,12 @@ export default function TaskForm({
             <div>
               <label
                 htmlFor="dueDate"
-                className="mb-2 block text-sm font-medium text-slate-700"
+                className="mb-2 block text-sm font-semibold text-slate-700"
               >
                 Due Date
+                <span className="ml-2 text-xs font-normal text-slate-400">
+                  Optional
+                </span>
               </label>
 
               <input
@@ -186,23 +224,32 @@ export default function TaskForm({
                 onChange={(event) =>
                   setDueDate(event.target.value)
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
               />
             </div>
           </div>
 
           {error && (
-            <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
-              {error}
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3"
+            >
+              <p className="text-sm font-semibold text-red-800">
+                Unable to save task
+              </p>
+
+              <p className="mt-0.5 text-sm text-red-600">
+                {error}
+              </p>
             </div>
           )}
 
-          <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onCancel}
               disabled={submitting}
-              className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancel
             </button>
@@ -210,7 +257,7 @@ export default function TaskForm({
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting
                 ? isEditing
