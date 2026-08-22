@@ -84,29 +84,51 @@ export default function TaskForm({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="task-form-title"
     >
-      <div className="my-4 w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+      <div className="modal-in my-4 w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-slate-900/5 sm:p-6">
         <div className="mb-6">
           <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2
-                id="task-form-title"
-                className="text-xl font-bold text-slate-900"
-              >
-                {isEditing
-                  ? "Edit Task"
-                  : "Create New Task"}
-              </h2>
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-500/30">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                >
+                  {isEditing ? (
+                    <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                  ) : (
+                    <path d="M12 5v14M5 12h14" />
+                  )}
+                </svg>
+              </div>
 
-              <p className="mt-1 text-sm leading-5 text-slate-500">
-                {isEditing
-                  ? "Update the task details below."
-                  : "Add a new task to your task list."}
-              </p>
+              <div>
+                <h2
+                  id="task-form-title"
+                  style={{ fontFamily: "var(--font-display)" }}
+                  className="text-xl font-bold tracking-tight text-slate-900"
+                >
+                  {isEditing
+                    ? "Edit Task"
+                    : "Create New Task"}
+                </h2>
+
+                <p className="mt-1 text-sm leading-5 text-slate-500">
+                  {isEditing
+                    ? "Update the task details below."
+                    : "Add a new task to your task list."}
+                </p>
+              </div>
             </div>
 
             <button
@@ -146,7 +168,7 @@ export default function TaskForm({
               placeholder="e.g. Complete project report"
               autoComplete="off"
               aria-required="true"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
             />
           </div>
 
@@ -169,7 +191,7 @@ export default function TaskForm({
               }
               placeholder="Add some details about this task..."
               rows={4}
-              className="w-full resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
+              className="w-full resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
             />
           </div>
 
@@ -190,7 +212,7 @@ export default function TaskForm({
                     event.target.value as TaskStatus
                   )
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
               >
                 <option value="Pending">
                   Pending
@@ -224,7 +246,7 @@ export default function TaskForm({
                 onChange={(event) =>
                   setDueDate(event.target.value)
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
               />
             </div>
           </div>
@@ -257,7 +279,7 @@ export default function TaskForm({
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-500/30 transition hover:from-emerald-600 hover:to-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting
                 ? isEditing

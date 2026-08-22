@@ -157,88 +157,196 @@ export default function Home() {
     (task) => task.status === "Completed"
   ).length;
 
+  const completionRate =
+    tasks.length > 0
+      ? Math.round((completedCount / tasks.length) * 100)
+      : 0;
+
+  const ringRadius = 26;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset =
+    ringCircumference -
+    (ringCircumference * completionRate) / 100;
+
+  const filterCounts: Record<FilterStatus, number> = {
+    All: tasks.length,
+    Pending: pendingCount,
+    "In Progress": inProgressCount,
+    Completed: completedCount,
+  };
+
   return (
     <main className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div>
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-white">
-                T
-              </div>
+      <style>{`
+        @keyframes taskEnter {
+          from { opacity: 0; transform: translateY(14px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .task-enter {
+          animation: taskEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes modalIn {
+          from { opacity: 0; transform: scale(0.96) translateY(8px); }
+          to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-in {
+          animation: modalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes ringDraw {
+          from { stroke-dashoffset: 163.36; }
+        }
+        .ring-progress {
+          animation: ringDraw 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+          transition: stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+      `}</style>
 
-              <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                TaskFlow
-              </h1>
+      {/* Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-sm font-bold text-white shadow-sm shadow-emerald-500/30">
+              T
             </div>
 
-            <p className="mt-1 hidden text-sm text-slate-500 sm:block">
-              Manage your tasks efficiently
-            </p>
+            <div>
+              <h1
+                style={{ fontFamily: "var(--font-display)" }}
+                className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl"
+              >
+                TaskFlow
+              </h1>
+
+              <p className="hidden text-xs text-slate-500 sm:block">
+                Manage your tasks efficiently
+              </p>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleOpenCreate}
-            className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98]"
-          >
-            + New Task
-          </button>
+          <div className="flex items-center gap-4">
+            {/* Live completion ring — signature element */}
+            <div
+              className="hidden items-center gap-2.5 sm:flex"
+              title={`${completionRate}% of tasks completed`}
+            >
+              <svg
+                viewBox="0 0 64 64"
+                className="h-11 w-11 -rotate-90"
+              >
+                <circle
+                  cx="32"
+                  cy="32"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="#e2e8f0"
+                  strokeWidth="6"
+                />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="#10b981"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringOffset}
+                  className="ring-progress"
+                />
+              </svg>
+
+              <div className="leading-tight">
+                <p
+                  style={{ fontFamily: "var(--font-display)" }}
+                  className="text-sm font-bold text-slate-900"
+                >
+                  {completionRate}%
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  complete
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleOpenCreate}
+              className="rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-500/30 transition hover:from-emerald-600 hover:to-emerald-700 active:scale-[0.98]"
+            >
+              + New Task
+            </button>
+          </div>
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        {/* Welcome */}
-        <section className="mb-7">
-          <p className="text-sm font-medium text-slate-500">
-            Overview
-          </p>
+      {/* Hero */}
+      <div className="relative overflow-hidden">
+        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 top-10 h-56 w-56 rounded-full bg-lime-200/30 blur-3xl" />
 
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Your workspace
-          </h2>
+        <div className="relative mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+          <section className="mb-7">
+            <p className="text-sm font-semibold uppercase tracking-wider text-emerald-600">
+              Overview
+            </p>
 
-          <p className="mt-2 text-sm text-slate-500">
-            Keep track of your work and stay organized.
-          </p>
-        </section>
+            <h2
+              style={{ fontFamily: "var(--font-display)" }}
+              className="mt-1 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl"
+            >
+              Your workspace
+            </h2>
 
-        {/* Statistics */}
-        <section
-          aria-label="Task statistics"
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          <StatCard
-            label="All Tasks"
-            value={tasks.length}
-            description="Total tasks"
-          />
+            <p className="mt-2 max-w-md text-sm text-slate-500">
+              Keep track of your work and stay organized.
+            </p>
+          </section>
 
-          <StatCard
-            label="Pending"
-            value={pendingCount}
-            description="Waiting to start"
-          />
+          {/* Statistics */}
+          <section
+            aria-label="Task statistics"
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            <StatCard
+              label="All Tasks"
+              value={tasks.length}
+              description="Total tasks"
+              tone="ink"
+            />
 
-          <StatCard
-            label="In Progress"
-            value={inProgressCount}
-            description="Currently working"
-          />
+            <StatCard
+              label="Pending"
+              value={pendingCount}
+              description="Waiting to start"
+              tone="amber"
+            />
 
-          <StatCard
-            label="Completed"
-            value={completedCount}
-            description="Finished tasks"
-          />
-        </section>
+            <StatCard
+              label="In Progress"
+              value={inProgressCount}
+              description="Currently working"
+              tone="sky"
+            />
 
+            <StatCard
+              label="Completed"
+              value={completedCount}
+              description="Finished tasks"
+              tone="emerald"
+            />
+          </section>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-6xl px-4 pb-6 sm:px-6 sm:pb-8">
         {/* Tasks */}
-        <section className="mt-8">
+        <section className="mt-2">
           <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2
+                style={{ fontFamily: "var(--font-display)" }}
+                className="text-lg font-bold text-slate-900"
+              >
                 Your Tasks
               </h2>
 
@@ -269,13 +377,22 @@ export default function Home() {
                   type="button"
                   onClick={() => setFilter(status)}
                   aria-pressed={filter === status}
-                  className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                  className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition ${
                     filter === status
-                      ? "bg-slate-900 text-white shadow-sm"
-                      : "bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 hover:text-slate-900"
+                      ? "bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-500/30"
+                      : "bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-emerald-50 hover:text-emerald-700"
                   }`}
                 >
                   {status}
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-xs font-semibold ${
+                      filter === status
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 text-slate-500"
+                    }`}
+                  >
+                    {filterCounts[status]}
+                  </span>
                 </button>
               ))}
             </div>
@@ -335,8 +452,8 @@ export default function Home() {
           {!loading &&
             !error &&
             filteredTasks.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-xl text-slate-500">
+              <div className="rounded-2xl border border-dashed border-emerald-200 bg-white px-6 py-14 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-xl text-emerald-600">
                   ✓
                 </div>
 
@@ -356,7 +473,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={handleOpenCreate}
-                    className="mt-5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+                    className="mt-5 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-500/30 transition hover:from-emerald-600 hover:to-emerald-700"
                   >
                     Create your first task
                   </button>
@@ -367,10 +484,11 @@ export default function Home() {
           {/* Tasks */}
           {!loading && filteredTasks.length > 0 && (
             <div className="space-y-4">
-              {filteredTasks.map((task) => (
+              {filteredTasks.map((task, index) => (
                 <TaskCard
                   key={task.id}
                   task={task}
+                  index={index}
                   onEdit={handleOpenEdit}
                   onDelete={setDeletingTask}
                 />
@@ -391,12 +509,12 @@ export default function Home() {
 
       {/* Delete Confirmation */}
       {deletingTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-task-title"
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+            className="modal-in w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-slate-900/5"
           >
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-lg font-bold text-red-600">
               !
@@ -404,6 +522,7 @@ export default function Home() {
 
             <h2
               id="delete-task-title"
+              style={{ fontFamily: "var(--font-display)" }}
               className="mt-4 text-xl font-bold text-slate-900"
             >
               Delete task?
