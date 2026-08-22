@@ -1,12 +1,18 @@
 const express = require("express");
 const cors = require("cors");
+
 const pool = require("./config/database");
+const taskRoutes = require("./routes/taskRoutes");
+const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Routes
+app.use("/api/tasks", taskRoutes);
 
 // API health check
 app.get("/api/health", (req, res) => {
@@ -16,7 +22,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Database connection health check
+// Database health check
 app.get("/api/health/database", async (req, res) => {
   try {
     await pool.query("SELECT 1");
@@ -34,5 +40,5 @@ app.get("/api/health/database", async (req, res) => {
     });
   }
 });
-
+app.use(errorHandler);
 module.exports = app;
